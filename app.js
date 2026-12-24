@@ -190,7 +190,7 @@ function judge(spoken, v) {
 }
 
 /* ---------- 画面切り替え ---------- */
-const TABS = ["zukan", "combo", "quiz", "match", "data"];
+const TABS = ["zukan", "combo", "quiz", "match", "note", "data"];
 let TAB = "zukan";
 function route() {
   const t = (location.hash || "#zukan").slice(1); TAB = TABS.includes(t) ? t : "zukan";
@@ -198,7 +198,7 @@ function route() {
   cleanupMatch(); cleanupCombo(); Mic.stop(); render();
 }
 window.addEventListener("hashchange", route);
-function render() { ({ zukan: renderZukan, combo: renderCombo, quiz: renderQuiz, match: renderMatch, data: renderData })[TAB](); updatePills(); }
+function render() { ({ zukan: renderZukan, combo: renderCombo, quiz: renderQuiz, match: renderMatch, note: renderNote, data: renderData })[TAB](); updatePills(); }
 function charBar(cur, attr = "data-char", withAll = false) {
   return `<div class="charbar" role="tablist" aria-label="キャラ">${withAll ? `<button ${attr}="all" aria-current="${cur === "all"}">全キャラ</button>` : ""}${CHARS.map(c => `<button ${attr}="${c.id}" aria-current="${c.id === cur}">${esc(c.name)}</button>`).join("")}</div>`;
 }
@@ -284,7 +284,7 @@ function frameTable(v) {
   const hasV = F.some(r => r[0]);
   return `<div class="ftable"><table><thead><tr>${hasV ? "<th>種類</th>" : ""}<th>発生</th><th>持続</th><th>硬直</th><th>ヒット</th><th>ガード</th><th>キャンセル</th><th>ダメージ</th><th>補正</th><th title="${esc(H[8])}">Dゲージ<br>増(ヒット)</th><th title="${esc(H[9])}">Dゲージ<br>減(ガード)</th><th title="${esc(H[10])}">Dゲージ<br>減(パニッシュ)</th><th>SA</th><th>属性</th><th>備考</th></tr></thead>
     <tbody>${F.map(r => `<tr>${hasV ? `<td>${esc(r[0])}</td>` : ""}${r.slice(1).map((c, i) => `<td class="${i === 3 || i === 4 ? adv(c) : ""} ${i === 13 ? "fnote" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <div class="note">出典：CAPCOM公式サイト フレームデータ（${esc(DATA.framesUpdated || DATA.updated)}取得）。ヒット・ガードは硬直差（＋が有利）。</div>`;
+    <div class="note">出典：CAPCOM公式サイト フレームデータ（${esc(DATA.framesUpdated || DATA.updated)}取得、備考欄は2026-11-17時点）。ヒット・ガードは硬直差（＋が有利）。</div>`;
 }
 /* カンタンフレーム解説：自分がこの技を出した側として読む */
 const num = x => { const m = String(x ?? "").replace(/[＋]/g, "+").replace(/[－−]/g, "-").match(/[+-]?\d+/); return m ? parseInt(m[0], 10) : null; };

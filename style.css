@@ -412,3 +412,11 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding
 .inpseg button{font-size:11px;font-weight:700;padding:2px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .inpseg button.on.sp{background:#7a3cff;color:#fff}
 .inpseg button.on.man{background:#2b8a3e;color:#fff}
+/* 書き込みノート */
+.notewrap{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+.noteside .btn{justify-content:center;white-space:normal;text-align:center;min-height:44px;align-items:center}
+.noteside .btn[hidden]{display:none}
+.noteside .seg{display:flex}.noteside .seg button{flex:1;min-height:40px}
+.notesheet{max-width:640px;background:#fff;border-radius:6px;overflow:hidden}
+.notesheet svg{display:block;width:100%;height:auto}
+@media(max-width:760px){.notewrap{grid-template-columns:minmax(0,1fr)}}
