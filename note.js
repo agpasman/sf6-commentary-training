@@ -169,18 +169,27 @@ function noteMovesSVG(c, blank, date) {
   return s + "</svg>";
 }
 
+/* 1キャラ分をまとめたもの：通常技 → 特殊技・必殺技・SA の2ページ */
+const noteSetSVG = (c, blank, date) => noteSVG(c, blank, date) + noteMovesSVG(c, blank, date);
+const NOTE_KINDS = {
+  n: ["通常技", "", "通常技", noteSVG, "通常技の枠だけのシートです。iPadのノートアプリに読み込んで、技の絵を自分で描いて覚えます。"],
+  sp: ["特殊技・必殺技・SA", "_sp", "特殊技必殺技", noteMovesSVG, "特殊技・必殺技・SAを、技カードにして1ページに詰めたシートです。カードの空いた所に自分で絵を描きます。"],
+  set: ["全部まとめ", "_set", "全技まとめ", noteSetSVG, "1キャラ2ページで、通常技 → 特殊技 → 必殺技 → SA の順に並びます。全キャラまとめて保存すると、キャラごとにこの順で続きます。"],
+};
+const noteKind = () => NOTE_KINDS[PREF.nKind] || NOTE_KINDS.n;
+
 /* ---------- 画面 ---------- */
 let noteBlob = null;
-const noteFile = (id, blank) => `note/${id}${PREF.nKind === "sp" ? "_sp" : ""}${blank ? "_blank" : ""}.pdf?v=${DATA.framesUpdated}-${NOTE_VER}`;
+const noteFile = (id, blank) => `note/${id}${noteKind()[1]}${blank ? "_blank" : ""}.pdf?v=${DATA.framesUpdated}-${NOTE_VER}`;
 function renderNote() {
   const c = CHARS.find(x => x.id === PREF.nChar) || CHARS[0], blank = !!PREF.nBlank, raw = DATA.chars.find(x => x.id === c.id);
-  const sp = PREF.nKind === "sp", what = sp ? "特殊技必殺技" : "通常技", kind = blank ? "数字なし" : "数字入り", fname = `${c.name}_${what}_${kind}.pdf`;
+  const K = noteKind(), what = K[2], kind = blank ? "数字なし" : "数字入り", fname = `${c.name}_${what}_${kind}.pdf`;
   $("#main").innerHTML = `${charBar(c.id, "data-nchar")}
     <div class="notewrap">
       <div class="panel noteside">
         <h2 style="margin:0">書き込みノート</h2>
-        <div class="note">${sp ? "特殊技・必殺技・SAを、技カードにして1ページに詰めたシートです。カードの空いた所に自分で絵を描きます。" : "通常技の枠だけのシートです。iPadのノートアプリに読み込んで、技の絵を自分で描いて覚えます。"}</div>
-        <div class="seg" role="group" aria-label="技の種類"><button data-nkind="n" aria-pressed="${!sp}">通常技</button><button data-nkind="sp" aria-pressed="${sp}">特殊技・必殺技・SA</button></div>
+        <div class="note">${K[4]}</div>
+        <div class="seg nkinds" role="group" aria-label="技の種類">${Object.entries(NOTE_KINDS).map(([k, v]) => `<button data-nkind="${k}" aria-pressed="${v === K}">${v[0]}</button>`).join("")}</div>
         <div class="seg" role="group" aria-label="シートの種類"><button data-nblank="0" aria-pressed="${!blank}">数字入り</button><button data-nblank="1" aria-pressed="${blank}">数字なし</button></div>
         <a class="btn primary" href="${noteFile(c.id, blank)}" target="_blank" rel="noopener">${esc(c.name)}のPDFを開く</a>
         <button class="btn" id="noteShare" hidden>ノートアプリに送る</button>
@@ -188,7 +197,7 @@ function renderNote() {
         <a class="btn" href="${noteFile("all", blank)}" download="全キャラ_${what}_${kind}.pdf">全${CHARS.length}キャラまとめて保存</a>
         <div class="note">数字は公式フレームデータ（${esc(DATA.framesUpdated)}取得）。</div>
       </div>
-      <div class="notesheet">${(sp ? noteMovesSVG : noteSVG)(raw, blank, DATA.framesUpdated.replace(/-/g, "/"))}</div>
+      <div class="notesheet">${K[3](raw, blank, DATA.framesUpdated.replace(/-/g, "/"))}</div>
     </div>`;
   $(".charbar [aria-current=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
   // 共有は押した直後でないと開けないので、PDFを先に読んでおく

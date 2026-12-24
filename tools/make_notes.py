@@ -11,9 +11,9 @@ with sync_playwright() as p:
 <script src="file://{root}/data.js"></script><script src="file://{root}/note.js"></script>''')
     pg.goto(f"file://{h}")
     ids = pg.evaluate("SF6_DATA.chars.map(c=>c.id)")
-    for fn, tag, blank in (("noteSVG", "", False), ("noteSVG", "", True), ("noteMovesSVG", "_sp", False), ("noteMovesSVG", "_sp", True)):
+    for fn, tag, blank in (("noteSVG", "", False), ("noteSVG", "", True), ("noteMovesSVG", "_sp", False), ("noteMovesSVG", "_sp", True), ("noteSetSVG", "_set", False), ("noteSetSVG", "_set", True)):
         for who in ["all"] + ids:
-            pg.evaluate("""([w,b,fn])=>{const D=SF6_DATA;document.body.innerHTML=D.chars.filter(c=>w==='all'||c.id===w).map(c=>window[fn](c,b,D.framesUpdated.replace(/-/g,'/'))).join('')}""", [who, blank, fn])
+            pg.evaluate("""([w,b,fn])=>{const D=SF6_DATA;document.body.innerHTML=D.chars.filter(c=>w==='all'||c.id===w).map(c=>({noteSVG,noteMovesSVG,noteSetSVG})[fn](c,b,D.framesUpdated.replace(/-/g,'/'))).join('')}""", [who, blank, fn])
             pg.evaluate("document.fonts.ready.then(()=>1)"); pg.evaluate("Promise.all([...document.querySelectorAll('image')].map(i=>{const m=new Image();m.src=i.href.baseVal;return m.decode()})).then(()=>1)"); pg.wait_for_timeout(2500 if who == "all" else 120)
             pg.pdf(path=str(root / "note" / f"{who}{tag}{'_blank' if blank else ''}.pdf"), prefer_css_page_size=True, print_background=True)
     b.close()

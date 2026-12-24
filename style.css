@@ -420,3 +420,5 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding
 .notesheet{max-width:640px;background:#fff;border-radius:6px;overflow:hidden}
 .notesheet svg{display:block;width:100%;height:auto}
 @media(max-width:760px){.notewrap{grid-template-columns:minmax(0,1fr)}}
+.nkinds{flex-wrap:wrap}.noteside .nkinds button{flex:1 1 auto}
+.notesheet{background:none}.notesheet svg{border-radius:6px}.notesheet svg+svg{margin-top:14px}
